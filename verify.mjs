@@ -1,0 +1,106 @@
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync, existsSync } from "node:fs";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome" });
+const context = await browser.newContext();
+const page = await context.newPage();
+const base = "http://127.0.0.1:4381";
+await context.route(base + "/**", (route) => {
+  const path = decodeURI(new URL(route.request().url()).pathname);
+  return route.fulfill({
+    path: "out" + path + (path.endsWith("/") ? "index.html" : ""),
+  });
+});
+try {
+  for (const [, path] of readFileSync("out/sitemap.xml", "utf8").matchAll(
+    /<loc>https:\/\/deevotics.com(.*?)<\/loc>/g,
+  )) {
+    await page.goto(base + path);
+    assert.equal(
+      await page.locator("link[rel=canonical]").getAttribute("href"),
+      "https://deevotics.com" + path,
+    );
+    assert(await page.locator('meta[property="og:title"]').count());
+    for (const url of await page
+      .locator("a")
+      .evaluateAll((as) => as.map((a) => a.href))) {
+      if (url.startsWith(base))
+        assert(existsSync("out" + new URL(url).pathname + "index.html"), url);
+    }
+    for (const width of [360, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 930 });
+      const issues = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const problems = [];
+        for (const el of document.querySelectorAll(
+          "h1,h2,h3,p,li,nav a,.btn,input,select,textarea,small,footer a",
+        )) {
+          if (!el.getClientRects().length) continue;
+          const style = getComputedStyle(el);
+          const family = el.matches("h1,h2,h3")
+            ? "--font-heading"
+            : "--font-body";
+          const expected = style
+            .getPropertyValue(family)
+            .split(",")[0]
+            .trim()
+            .replaceAll('"', "");
+          if (
+            !expected ||
+            !style.fontFamily.startsWith(expected) ||
+            el.scrollWidth > el.clientWidth + 1
+          ) {
+            problems.push([
+              el.tagName,
+              el.textContent.slice(0, 35),
+              style.fontFamily,
+              expected,
+              el.scrollWidth,
+              el.clientWidth,
+            ]);
+          }
+        }
+        return problems;
+      });
+      assert.deepEqual(issues, [], path + width + JSON.stringify(issues));
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        path + width,
+      );
+    }
+    console.log(
+      path,
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => [
+        v.id,
+        v.nodes[0].target,
+      ]),
+    );
+    if (path === "/") await page.screenshot({ path: "/tmp/deevcheck.png" });
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(base);
+  await page.locator(".toggle").click();
+  await page.locator("nav summary").click();
+  await page.locator("nav details a").last().click();
+  await page.getByText("Request Demo", { exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector("[name=Product]")?.value === "Deevotics Quote",
+  );
+  assert.equal(
+    await page.locator("form").evaluate((f) => f.checkValidity()),
+    false,
+  );
+  for (const [k, v] of Object.entries({
+    Name: "Test",
+    Email: "test@example.org",
+    Message: "Demo",
+    Phone: "+91 1234567890",
+  }))
+    await page.fill("[name=" + k + "]", v);
+  assert(await page.locator("form").evaluate((f) => f.checkValidity()));
+} finally {
+  await browser.close();
+}

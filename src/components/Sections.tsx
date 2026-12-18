@@ -1,0 +1,106 @@
+import { ArrowRight, Check } from "lucide-react";
+import { services, values, tech, site, pages, products, intro } from "../data";
+export function seo(s: string) {
+  const title =
+    (s
+      ? pages.find(([a]) => a === s)?.[1]
+      : "Software Development & SaaS Products") +
+    " | " +
+    site.name;
+  const description =
+    products.find((p) => s === "products/" + p.id)?.desc ||
+    (
+      {
+        about: "Our mission, values and engineering approach.",
+        services:
+          "Explore custom development, cloud deployment, consulting and support.",
+        contact: "Discuss a project, request a demo or ask for support.",
+        terms: "Terms for using the Deevotics website.",
+        privacy:
+          "How Deevotics handles website inquiries and visitor information.",
+      } as Record<string, string>
+    )[s] ||
+    intro;
+  const url = site.url + "/" + (s ? s + "/" : "");
+  const social = {
+    title,
+    description,
+    images: [site.url + "/brand/linkedin-cover.png"],
+  };
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...social, url, type: "website" },
+    twitter: { ...social, card: "summary_large_image" as const },
+  };
+}
+export function List({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((t) => (
+        <li key={t}>
+          <Check size={17} />
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+export function Services({ full = false }) {
+  return (
+    <div
+      className={"grid gap-5 md:grid-cols-2 " + (full ? "" : "lg:grid-cols-4")}
+    >
+      {services.map(([Icon, n, d, c, t], i) => (
+        <article key={n} id={"service-" + i}>
+          <Icon className="text-blue-700 mb-5" size={30} />
+          {full ? <h2>{n}</h2> : <h3>{n}</h3>}
+          <p>{d}</p>
+          {full && (
+            <>
+              <p>{c}</p>
+              <p>
+                <strong>Technologies</strong> · {t}
+              </p>
+            </>
+          )}
+          <a href={full ? "/contact/" : "/services/#service-" + i}>
+            {full ? "Discuss your project" : "Learn more"}{" "}
+            <ArrowRight size={17} />
+          </a>
+        </article>
+      ))}
+    </div>
+  );
+}
+export function Expertise() {
+  return (
+    <>
+      <h2>Why Deevotics</h2>
+      <List items={values} />
+      <h2>Technology expertise</h2>
+      <div className="flex flex-wrap gap-3">
+        {tech.map((t) => (
+          <span className="chip" key={t}>
+            {t}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+export function CTA() {
+  return (
+    <section className="cta">
+      <h2>Let’s Build Something Great Together</h2>
+      <p>
+        Whether you need a custom software solution or a ready-to-use SaaS
+        product, we can help you move your business forward.
+      </p>
+      <a className="btn" href="/contact/">
+        Contact Us <ArrowRight size={18} />
+      </a>
+    </section>
+  );
+}
