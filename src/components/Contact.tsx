@@ -5,7 +5,7 @@ export default function Contact() {
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("demo");
-    const product = products.find((p) => p.id === id);
+    const product = products.find((p) => p.id === (id === "quote" ? "one" : id));
     if (product && form.current) {
       form.current.querySelectorAll("select")[0].value = "Product Demo";
       form.current.querySelectorAll("select")[1].value = product.name;

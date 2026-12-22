@@ -55,6 +55,17 @@ export default async function Page({ params }: Props) {
             <strong>Designed for</strong>
             <p>{p.audience}</p>
             <h2>Frequently asked questions</h2>
+            {p.id === "one" && (
+              <details>
+                <summary>Can I use Deevotics One just for quotations?</summary>
+                <p>
+                  Yes. The Quotation plan lets you manage customers, prepare PDF
+                  quotations and track approvals without setting up a factory.
+                  Basic, Professional and Enterprise also let you convert
+                  approved quotations into orders.
+                </p>
+              </details>
+            )}
             <details>
               <summary>{p.question}</summary>
               <p>{p.answer}</p>

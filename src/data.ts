@@ -38,6 +38,7 @@ export const products = [
     problem:
       "When orders, cutting plans and stock records live in different places, usable material gets overlooked. One connects each job to the sheets, parts and packages it needs.",
     features: [
+      "Quotation management and PDF sharing",
       "Cut optimization",
       "Order and project management",
       "Material and sheet inventory",
@@ -90,36 +91,6 @@ export const products = [
     question: "Will my biometric device work?",
     answer:
       "Compatibility depends on the model. Include the device and your attendance setup in your inquiry so we can assess it.",
-  },
-  {
-    id: "quote",
-    name: "Deevotics Quote",
-    color: "#7C3AED",
-    status: "Coming Soon",
-    url: "",
-    tag: "Estimate. Quote. Convert.",
-    desc: "Estimation and quotation management software.",
-    problem:
-      "Copying costs between spreadsheets and proposals makes revisions error-prone. Quote will bring estimates and customer documents into one workflow.",
-    features: [
-      "Customer management",
-      "Product and service estimation",
-      "Cost calculation",
-      "Professional quotations",
-      "Quotation PDF generation",
-      "Quotation tracking",
-    ],
-    steps: [
-      "Choose a customer and list products or services.",
-      "Review calculated costs and prepare the quotation.",
-      "Generate a PDF and track the quote through follow-up.",
-    ],
-    benefit:
-      "Keep calculations consistent and make follow-ups easier to manage.",
-    audience: "Retail and wholesale, manufacturing and professional services",
-    question: "When can I use Quote?",
-    answer:
-      "A release date has yet to be confirmed. Contact us to register interest.",
   },
 ];
 export const services = [

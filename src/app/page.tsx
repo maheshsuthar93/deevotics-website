@@ -29,16 +29,19 @@ export default function Home() {
       </section>
       <section className="wrap blockSection" id="products">
         <h2 className="center">Our Products</h2>
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
           {products.map((p) => (
             <article key={p.id} style={{ borderTop: "3px solid " + p.color }}>
-              <Image
-                src={"/brand/deevotics-" + p.id + "-logo.svg"}
-                width={330}
-                height={57}
-                alt={p.name}
-              />
-              {p.status && <b>{p.status}</b>}
+              <div className="flex w-full items-center justify-between gap-3">
+                <Image
+                  className="w-3/4 max-w-[330px]"
+                  src={"/brand/deevotics-" + p.id + "-logo.svg"}
+                  width={330}
+                  height={57}
+                  alt={p.name}
+                />
+                {p.status && <b>{p.status}</b>}
+              </div>
               <h3 className="mt-5">{p.tag}</h3>
               <p>{p.desc}</p>
               {p.status && <strong>Planned features</strong>}

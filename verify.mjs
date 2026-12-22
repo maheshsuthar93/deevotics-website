@@ -81,13 +81,18 @@ try {
     if (path === "/") await page.screenshot({ path: "/tmp/deevcheck.png" });
   }
   await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(base + "/contact/?demo=quote");
+  await page.waitForFunction(
+    () => document.querySelector("[name=Product]")?.value === "Deevotics One",
+  );
   await page.goto(base);
+  assert.equal(await page.locator("#products article").count(), 2);
   await page.locator(".toggle").click();
   await page.locator("nav summary").click();
-  await page.locator("nav details a").last().click();
+  await page.locator("nav details a").getByText("Deevotics One").click();
   await page.getByText("Request Demo", { exact: true }).click();
   await page.waitForFunction(
-    () => document.querySelector("[name=Product]")?.value === "Deevotics Quote",
+    () => document.querySelector("[name=Product]")?.value === "Deevotics One",
   );
   assert.equal(
     await page.locator("form").evaluate((f) => f.checkValidity()),
