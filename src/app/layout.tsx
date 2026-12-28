@@ -92,6 +92,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": site.url + "/#organization",
               name: site.name,
               email: site.email,
               url: site.url,

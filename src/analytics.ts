@@ -107,7 +107,8 @@ export function track(...[event, context]: EventArgs) {
       ? p.id === inquiry.product
       : event === "request_demo_click"
         ? p.id === "one"
-        : page[0] === "products/" + p.id,
+        : page[0] === "products/" + p.id ||
+          page[0].startsWith("products/" + p.id + "/"),
   );
   const service = services[serviceIds.indexOf(inquiry?.service ?? "")];
   command("event", event, {

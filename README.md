@@ -15,10 +15,10 @@ The static preview and Next dev server have no mail endpoint. Use Node 22.12+ an
 
 ## Publication review
 
-- In src/data.ts keep founderBio empty pending approval of the founder's 12+ years wording. Only add verified HTTPS profile links and a confirmed WhatsApp Business https://wa.me/ URL with international digits. Supply approved HTTPS brochure and video links in resources. Confirm Work readiness, production QC and Excel import availability before expanding claims.
+- In src/data.ts keep founderBio empty pending approval of the founder's 12+ years wording. Only add verified HTTPS profile links and a confirmed WhatsApp Business https://wa.me/ URL with international digits. Supply approved HTTPS brochure and video links in resources. Confirm Work readiness, quotation release status, production QC and Excel import availability before expanding claims.
 - Supply approved One screenshots of the dashboard, quotation editor and PDF preview, projects and orders, items and parts, cutting layout, sheet inventory, offcuts, production tracking, piece labels, packaging and shipment. Use demo records and remove confidential data including PDF details, IDs and barcodes. Request desktop 1600×1000, tablet 1200×900 and mobile 780×1688 where supported. Export WebP or AVIF with intrinsic dimensions, descriptive alt text and lazy loading below the fold. Prioritize the dashboard for home and cutting layout for One.
-- Review privacy and website terms before release. Confirm Cloudflare Web Analytics injection in the dashboard and on the live site, provider retention, mailbox deletion procedures, legal contact, consent requirements and vendor agreements. No Insights script is injected by this repository. No GA4 or external conversion collector is enabled.
-- In Google Search Console select a verified property or arrange ownership verification with the owner. Submit https://deevotics.com/sitemap.xml, inspect all eight URLs, check robots.txt and confirm that demo URLs canonicalize to /contact/. Check social previews, indexing and field Core Web Vitals after release.
+- Review privacy and website terms before release. Confirm Cloudflare Web Analytics injection in the dashboard and on the live site, provider retention, mailbox deletion procedures, legal contact, consent requirements and vendor agreements. No Insights script is injected by this repository. GA4 requires opt-in.
+- In Google Search Console select a verified property or arrange ownership verification with the owner. Submit https://deevotics.com/sitemap.xml, inspect the indexable URLs, check robots.txt and confirm that demo URLs canonicalize to /contact/. Check social previews, indexing and field Core Web Vitals after release.
 
 ## Google Analytics 4
 

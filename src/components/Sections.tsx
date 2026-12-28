@@ -1,3 +1,5 @@
+import { contentPages } from "../oneContent";
+import { preview } from "../data";
 import { ArrowRight, Check } from "lucide-react";
 import { serviceIds } from "../inquiry.mjs";
 import {
@@ -11,28 +13,37 @@ import {
   intro,
 } from "../data";
 export function seo(s: string) {
-  const product = products.find((p) => s === "products/" + p.id);
-  const title =
-    {
-      "products/one": "Furniture Manufacturing Software | Deevotics One",
-      "products/work":
-        "Attendance & Workforce Management Preview | Deevotics Work",
-      services: "Custom Software Development Services | Deevotics Technologies",
-      contact: "Request a Demo or Discuss a Project | Deevotics Technologies",
-    }[s] ||
-    (s
-      ? pages.find(([a]) => a === s)?.[1]
-      : "Software Development & SaaS Products") +
-      " | " +
-      site.name;
+  const content = contentPages.find((page) => page.path === s)?.content;
+  const product = products.find(
+    (p) => s === "products/" + p.id || s.startsWith("products/" + p.id + "/"),
+  );
+  const title = content
+    ? content.title +
+      (s.startsWith("resources/") ? " | Deevotics" : " | Deevotics One")
+    : {
+        "products/one": "Furniture Manufacturing Software | Deevotics One",
+        "products/work":
+          "Attendance & Workforce Management Preview | Deevotics Work",
+        services:
+          "Custom Software Development Services | Deevotics Technologies",
+        contact: "Request a Demo or Discuss a Project | Deevotics Technologies",
+      }[s] ||
+      (s
+        ? pages.find(([a]) => a === s)?.[1]
+        : "Software Development & SaaS Products") +
+        " | " +
+        site.name;
   const description =
-    products.find((p) => s === "products/" + p.id)?.desc ||
+    content?.description ||
+    product?.desc ||
     (
       {
-        about: "Our mission, values and engineering approach.",
+        about:
+          "Meet Deevotics Technologies and learn how our team builds custom business software and SaaS products for manufacturers and growing companies.",
         services:
           "Explore custom development, cloud deployment, consulting and support.",
-        contact: "Discuss a project, request a demo or ask for support.",
+        contact:
+          "Request a Deevotics One demo for your furniture factory, discuss a custom software project or contact our team for technical support.",
         terms: "Terms for using the Deevotics website.",
         privacy:
           "How Deevotics handles website inquiries and visitor information.",
@@ -53,8 +64,14 @@ export function seo(s: string) {
   return {
     title,
     description,
+    robots: s === preview ? { index: false, follow: true } : undefined,
     alternates: { canonical: url },
-    openGraph: { ...social, url, type: "website" },
+    openGraph: {
+      ...social,
+      url,
+      siteName: site.name,
+      type: s.startsWith("resources/") ? "article" : "website",
+    },
     twitter: { ...social, card: "summary_large_image" as const },
   };
 }
@@ -139,7 +156,7 @@ export function Expertise() {
         <a className="underline" href="/products/one/">
           Deevotics One
         </a>
-        , that means connecting office quotations to the pieces a factory cuts,
+        , that means connecting customer orders to the pieces a factory cuts,
         labels and ships.
       </p>
       {founderBio && (

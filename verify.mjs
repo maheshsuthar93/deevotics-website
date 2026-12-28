@@ -24,9 +24,13 @@ const events = () =>
       .map((args) => args[1]),
   );
 try {
-  for (const [, path] of readFileSync("out/sitemap.xml", "utf8").matchAll(
-    /<loc>https:\/\/deevotics.com(.*?)<\/loc>/g,
-  )) {
+  const paths = Array.from(
+    readFileSync("out/sitemap.xml", "utf8").matchAll(
+      /<loc>https:\/\/deevotics.com(.*?)<\/loc>/g,
+    ),
+    (match) => match[1],
+  );
+  for (const path of [...paths, "/products/work/"]) {
     await page.goto(base + path);
     assert.equal(
       await page.locator("link[rel=canonical]").getAttribute("href"),
@@ -82,13 +86,13 @@ try {
         path + width,
       );
     }
-    console.log(
+    const violations = (await new AxeBuilder({ page }).analyze()).violations;
+    assert.deepEqual(
+      violations.map((v) => [v.id, v.nodes[0].target]),
+      [],
       path,
-      (await new AxeBuilder({ page }).analyze()).violations.map((v) => [
-        v.id,
-        v.nodes[0].target,
-      ]),
     );
+    console.log(path, "passed");
     if (path === "/") await page.screenshot({ path: "/tmp/deevcheck.png" });
   }
   await page.setViewportSize({ width: 375, height: 800 });
@@ -176,6 +180,39 @@ try {
     await page.evaluate(() => JSON.stringify(window.dataLayer)),
     /test@example|1234567890|demo=one|Test|Mailto/i,
   );
+  for (const path of paths.filter(
+    (path) =>
+      path.startsWith("/resources/") ||
+      (path.startsWith("/products/one/") && path !== "/products/one/"),
+  )) {
+    await page.goto(base + path);
+    await page.getByText("Analytics preferences (on)").waitFor();
+    await page
+      .locator('main [data-event="request_demo_click"]')
+      .first()
+      .click();
+    await page.waitForFunction(
+      () => document.querySelector("[name=Product]")?.value === "one",
+    );
+    await page.waitForFunction(
+      () =>
+        window.dataLayer?.filter((item) => item[1] === "page_view").length ===
+        2,
+    );
+    assert.deepEqual(
+      await events(),
+      ["page_view", "request_demo_click", "page_view"],
+      path,
+    );
+    assert.equal(
+      await page.evaluate(
+        () =>
+          window.dataLayer.find((item) => item[1] === "request_demo_click")[2]
+            .source_page,
+      ),
+      path,
+    );
+  }
   await page.goto(base + "/contact/?demo=work");
   await page.locator("[name=Product]").waitFor();
   assert.equal(await page.inputValue("[name=Product]"), "work");

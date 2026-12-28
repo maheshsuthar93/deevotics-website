@@ -1,3 +1,5 @@
+import { Breadcrumbs, OneDetails } from "../../components/OneDetails";
+import { contentPages } from "../../oneContent";
 import One from "../../components/One";
 import { products, pages, site } from "../../data";
 import { Services, Expertise, CTA, List, seo } from "../../components/Sections";
@@ -12,6 +14,16 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params }: Props) {
   const slug = (await params).path.join("/");
+  return (
+    <>
+      <Breadcrumbs slug={slug} />
+      <PageBody slug={slug} />
+    </>
+  );
+}
+function PageBody({ slug }: { slug: string }) {
+  const entry = contentPages.find((page) => page.path === slug);
+  if (entry) return <OneDetails content={entry.content} />;
   const p = products.find((item) => slug === "products/" + item.id);
   if (p?.id === "one") return <One />;
   return (
@@ -116,8 +128,8 @@ export default async function Page({ params }: Props) {
                   Cloudflare hosts and protects this site. It may process IP
                   addresses, request logs and browser information to serve pages
                   and limit spam. Cloudflare Web Analytics may measure page
-                  visits and performance.
-                  This measurement is separate from Google Analytics.
+                  visits and performance. This measurement is separate from
+                  Google Analytics.
                 </p>
                 <h2>Optional Google Analytics</h2>
                 <p>
@@ -128,7 +140,8 @@ export default async function Page({ params }: Props) {
                   paths and categories and exclude query strings, contact
                   details and message text. We disable Google Signals and ad
                   personalization. Change your choice in the footer at any time
-                  to stop future collection. We store your choice in this browser.
+                  to stop future collection. We store your choice in this
+                  browser.
                 </p>
                 <h2>How we handle inquiries</h2>
                 <p>

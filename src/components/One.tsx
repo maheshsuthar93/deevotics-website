@@ -1,12 +1,8 @@
-import Link from "next/link";
+import { DemoLink, Reading } from "./OneDetails";
 import Image from "next/image";
 import { products, site, resources } from "../data";
 import { List } from "./Sections";
 const modules = [
-  [
-    "Quotation management",
-    "Prepare PDF quotations, follow approvals and turn approved quotes into orders on production plans.",
-  ],
   [
     "Customers and projects",
     "Keep jobs grouped by customer and project so the team can find the right order.",
@@ -36,8 +32,8 @@ const modules = [
     "Match cut pieces to their orders when similar parts share a workbench.",
   ],
   [
-    "Packaging and shipment",
-    "Group pieces into packages and track what goes out for dispatch.",
+    "Warehousing and shipment",
+    "Track sheets by warehouse, group pieces into packages and track what goes out for dispatch.",
   ],
   [
     "Multiple factories",
@@ -45,7 +41,7 @@ const modules = [
   ],
 ];
 const steps = [
-  "Quotation",
+  "Project",
   "Order",
   "Items and parts",
   "Cut optimization",
@@ -55,10 +51,6 @@ const steps = [
   "Shipment",
 ];
 const faq = [
-  [
-    "Can I use One just for quotations?",
-    "Yes. The Quotation plan supports customers, PDF quotations and approvals without setting up a factory. Basic, Professional and Enterprise also support conversion to orders.",
-  ],
   [
     "Can we check stock before cutting?",
     "Yes. Review material and sheet inventory as you plan the job.",
@@ -77,20 +69,11 @@ const faq = [
   ],
   [
     "What can we see in a demo?",
-    "Request a walkthrough of your workflow, from a PDF quotation to cutting, production and dispatch. Mention any steps you want to focus on.",
+    "Request a walkthrough of your workflow, from an order to cutting, production and dispatch. Mention any steps you want to focus on.",
   ],
 ];
 export default function One() {
   const p = products[0];
-  const demo = (
-    <Link
-      data-event="request_demo_click"
-      className="btn"
-      href="/contact/?demo=one"
-    >
-      Request a Demo
-    </Link>
-  );
   return (
     <>
       <section className="tint">
@@ -105,11 +88,12 @@ export default function One() {
           <h1>Furniture Manufacturing &amp; Production Management Software</h1>
           <strong>{p.tag}</strong>
           <p>
-            Manage quotations, orders, sheet inventory, cutting plans,
-            production and dispatch in one place.
+            Deevotics One connects orders, sheet inventory, cutting plans and
+            dispatch. From modular kitchens to custom wardrobes, follow each
+            piece from the project list to the package that leaves your factory.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            {demo}
+            <DemoLink />
             <a className="btn outlineBtn" href="#features">
               Explore Features
             </a>
@@ -144,7 +128,7 @@ export default function One() {
         </div>
       </section>
       <div className="wrap blockSection inner">
-        <h2>From quotation to shipment</h2>
+        <h2>From project to shipment</h2>
         <ol className="grid gap-x-3 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li className="chip flex items-center gap-3" key={s}>
@@ -162,6 +146,7 @@ export default function One() {
             </article>
           ))}
         </div>
+        <Reading />
         <h2>Built for furniture and panel processing</h2>
         <List
           items={[
@@ -175,9 +160,9 @@ export default function One() {
         />
         <h2>Choosing a subscription</h2>
         <p>
-          Start with a demo. We’ll review your quotation and production needs,
-          discuss factory licensing and plan onboarding with you. Evaluation
-          trials require manual approval.
+          Start with a demo. We’ll review your production needs, discuss factory
+          licensing and plan onboarding with you. Evaluation trials require
+          manual approval.
         </p>
         <h2>Frequently asked questions</h2>
         {faq.map(([q, a]) => (
@@ -190,7 +175,7 @@ export default function One() {
       <section className="cta">
         <h2>See Deevotics One in action</h2>
         <p>Which part of your next order would you like to walk through?</p>
-        {demo}
+        <DemoLink />
       </section>
       <script
         type="application/ld+json"
@@ -205,6 +190,7 @@ export default function One() {
             featureList: modules.map(([n]) => n),
             publisher: {
               "@type": "Organization",
+              "@id": site.url + "/#organization",
               name: site.name,
               url: site.url,
             },

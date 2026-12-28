@@ -35,18 +35,18 @@ export const products = [
     status: "",
     url: "https://one.deevotics.com",
     tag: "Optimize. Produce. Deliver.",
-    desc: "Our flagship furniture manufacturing software connects quotations, panel processing, production management and dispatch.",
+    desc: "Manage furniture orders, plan panel cuts and track labeled pieces through packing and shipment with Deevotics One furniture factory management software.",
     problem:
       "When orders, cutting plans and stock records live in different places, usable material gets overlooked. One connects each job to the sheets, parts and packages it needs.",
     features: [
-      "Quotation management and PDF sharing",
+      "Items, parts and individual pieces",
       "Cut optimization",
       "Order and project management",
       "Material and sheet inventory",
       "Offcut management",
       "Production tracking",
       "Piece labeling",
-      "Packaging and shipment management",
+      "Warehousing, packaging and shipment management",
     ],
     steps: [
       "Enter an order and list the pieces required.",
@@ -164,8 +164,16 @@ export const tech =
   "Flutter|Android|iOS|Kotlin Multiplatform|React Native|React|Next.js|Node.js|TypeScript|PostgreSQL|Firebase|Cloudflare|DigitalOcean".split(
     "|",
   );
+export const preview = "products/work";
 export const pages = [
   ...nav,
+  ["products/one/cut-optimization", "Panel cutting optimization"],
+  ["products/one/production-management", "Production management"],
+  ["products/one/inventory-management", "Inventory management"],
+  ["products/one/offcut-management", "Offcut management"],
+  ["products/one/order-management", "Order management"],
+  ["resources/reduce-material-waste", "Reducing material waste"],
+
   ...legal,
   ...products.map((p) => ["products/" + p.id, p.name]),
 ];
