@@ -1,3 +1,4 @@
+import One from "../../components/One";
 import { products, pages, site } from "../../data";
 import { Services, Expertise, CTA, List, seo } from "../../components/Sections";
 import Contact from "../../components/Contact";
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const slug = (await params).path.join("/");
   const p = products.find((item) => slug === "products/" + item.id);
+  if (p?.id === "one") return <One />;
   return (
     <>
       <div
@@ -28,72 +30,38 @@ export default async function Page({ params }: Props) {
               alt={p.name}
             />
             {p.status && <b>{p.status}</b>}
-            <h1>{p.tag}</h1>
+            <h1>Deevotics Work for attendance and workforce management</h1>
+            <strong>{p.tag}</strong>
             <p>{p.desc}</p>
             <p>{p.problem}</p>
             <div className="flex flex-wrap gap-4">
               <a className="btn" href={"/contact/?demo=" + p.id}>
-                Request Demo
+                Register Interest
               </a>
-              {!p.status && p.url && (
-                <a className="btn outlineBtn" href={p.url}>
-                  Launch {p.name}
-                </a>
-              )}
             </div>
-            {/* Insert verified product screenshot here. */}
-            <h2>{p.status ? "Planned features" : "Features"}</h2>
-            <List items={p.features} />
-            <h2>How it works</h2>
+            <h2>Planned features</h2> <List items={p.features} />
+            <h2>Planned workflow</h2>
             <ol className="list-decimal pl-5">
               {p.steps.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ol>
-            <h2>Business benefits</h2>
+            <h2>Design goals</h2>
             <p>{p.benefit}</p>
             <strong>Designed for</strong>
             <p>{p.audience}</p>
             <h2>Frequently asked questions</h2>
-            {p.id === "one" && (
-              <details>
-                <summary>Can I use Deevotics One just for quotations?</summary>
-                <p>
-                  Yes. The Quotation plan lets you manage customers, prepare PDF
-                  quotations and track approvals without setting up a factory.
-                  Basic, Professional and Enterprise also let you convert
-                  approved quotations into orders.
-                </p>
-              </details>
-            )}
             <details>
               <summary>{p.question}</summary>
               <p>{p.answer}</p>
             </details>
             <details>
-              <summary>How do I arrange a demo?</summary>
+              <summary>When can I try Work?</summary>
               <p>
-                Use Request Demo to share your workflow and preferred time.{" "}
-                {p.status
-                  ? "Demo availability is subject to release readiness."
-                  : "Include the production steps you would like to explore."}
+                Work is in preview. Register your interest to ask about
+                availability and tell us which features you need.
               </p>
-            </details>
-            {!p.status && (
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "SoftwareApplication",
-                    name: p.name,
-                    url: p.url,
-                    description: p.desc,
-                    applicationCategory: "BusinessApplication",
-                  }),
-                }}
-              />
-            )}
+            </details>{" "}
           </>
         ) : (
           <>
@@ -126,22 +94,47 @@ export default async function Page({ params }: Props) {
                 <Expertise />
               </>
             )}
-            {slug === "services" && <Services full />}
+            {slug === "services" && (
+              <>
+                <p>Choose a service to discuss your project with our team.</p>
+                <Services full />
+                <h2>How we deliver software</h2>
+                <List
+                  items={[
+                    "Map the current workflow and agree on success criteria.",
+                    "Review a prototype with the people who will use it.",
+                    "Build and test in small releases.",
+                    "Plan deployment, handover and ongoing support.",
+                  ]}
+                />
+              </>
+            )}
             {slug === "contact" && <Contact />}
             {slug === "privacy" && (
               <>
                 <p>
-                  This website uses no advertising cookies or analytics scripts.
-                  The hosting provider may process network information such as
-                  IP addresses and request logs to deliver and protect the site.
+                  Cloudflare hosts and protects this site. It may process IP
+                  addresses, request logs and browser information to serve pages
+                  and limit spam. Cloudflare Web Analytics may measure page
+                  visits and performance. If enabled, we also measure
+                  interactions such as demo clicks and submission outcomes
+                  without including form contents in those events.
                 </p>
-                <h2>Contact information</h2>
+                <h2>How we handle inquiries</h2>
                 <p>
-                  The form prepares an email locally. We receive your
-                  information when you send the message and use it to respond to
-                  your inquiry. Avoid including passwords or confidential
-                  records. To request access, correction or deletion, email{" "}
-                  {site.email}.
+                  We collect your name, contact details, inquiry type and any
+                  company, location, factory, product, service or message
+                  details you provide. Cloudflare processes form submissions and
+                  Resend forwards them to our business mailbox so our team can
+                  respond. Please omit passwords and confidential records.
+                </p>
+                <h2>Retention and deletion</h2>
+                <p>
+                  The form does not create a website database record. Inquiry
+                  copies may remain in email systems and provider logs. To ask
+                  about retention or request access, correction or deletion,
+                  email <a href={"mailto:" + site.email}>{site.email}</a> with
+                  enough information to identify your inquiry.
                 </p>
               </>
             )}
@@ -155,16 +148,17 @@ export default async function Page({ params }: Props) {
                 <h2>Use of this site</h2>
                 <p>
                   Use this site lawfully and avoid disrupting access for others.
-                  Brand assets belong to their respective owners. Separate
-                  agreements may govern applications and development services.
-                  For questions, contact {site.email}.
+                  Brand assets belong to their respective owners. These terms
+                  cover only this website. SaaS subscriptions and development
+                  engagements require separate agreements. For questions,
+                  contact {site.email}.
                 </p>
               </>
             )}
           </>
         )}
       </div>
-      {slug !== "contact" && <CTA />}
+      {["services", "about"].includes(slug) && <CTA />}
     </>
   );
 }

@@ -32,7 +32,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
           {products.map((p) => (
             <article key={p.id} style={{ borderTop: "3px solid " + p.color }}>
-              <div className="flex w-full items-center justify-between gap-3">
+              <div className="flex w-full flex-wrap items-center justify-between gap-3">
                 <Image
                   className="w-3/4 max-w-[330px]"
                   src={"/brand/deevotics-" + p.id + "-logo.svg"}
@@ -46,9 +46,16 @@ export default function Home() {
               <p>{p.desc}</p>
               {p.status && <strong>Planned features</strong>}
               <List items={p.features} />
-              <a href={"/products/" + p.id + "/"}>
-                Explore {p.name} <ArrowRight size={17} />
-              </a>
+              <div className="mt-auto flex gap-4 flex-wrap items-center">
+                <a href={"/products/" + p.id + "/"}>
+                  Explore {p.name} <ArrowRight size={17} />
+                </a>
+                {p.id === "one" && (
+                  <a className="btn" href="/contact/?demo=one">
+                    Request a Demo
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>

@@ -83,16 +83,16 @@ try {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(base + "/contact/?demo=quote");
   await page.waitForFunction(
-    () => document.querySelector("[name=Product]")?.value === "Deevotics One",
+    () => document.querySelector("[name=Product]")?.value === "one",
   );
   await page.goto(base);
   assert.equal(await page.locator("#products article").count(), 2);
   await page.locator(".toggle").click();
   await page.locator("nav summary").click();
   await page.locator("nav details a").getByText("Deevotics One").click();
-  await page.getByText("Request Demo", { exact: true }).click();
+  await page.getByText("Request a Demo", { exact: true }).first().click();
   await page.waitForFunction(
-    () => document.querySelector("[name=Product]")?.value === "Deevotics One",
+    () => document.querySelector("[name=Product]")?.value === "one",
   );
   assert.equal(
     await page.locator("form").evaluate((f) => f.checkValidity()),
@@ -101,11 +101,55 @@ try {
   for (const [k, v] of Object.entries({
     Name: "Test",
     Email: "test@example.org",
-    Message: "Demo",
+    Company: "Demo",
     Phone: "+91 1234567890",
   }))
     await page.fill("[name=" + k + "]", v);
   assert(await page.locator("form").evaluate((f) => f.checkValidity()));
+
+  let calls = 0,
+    key;
+  await page.route("**/api/inquiry", (route) => {
+    const id = route.request().postDataJSON().id;
+    if (!calls++) {
+      key = id;
+      return route.fulfill({ status: 503, json: { ok: false } });
+    }
+    assert.equal(key, id);
+    if (calls === 2) return route.fulfill({ status: 404, body: "Not found" });
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.locator("form button").click();
+  await page.getByText(/Delivery could not/).waitFor();
+  await page.locator("form button").click();
+  await page.getByText(/Online submission is unavailable/).waitFor();
+  assert(
+    await page.getByRole("button", { name: "Open email draft" }).isVisible(),
+  );
+  assert.equal(await page.inputValue("[name=Company]"), "Demo");
+  await page.locator("form button").click();
+  await page.getByText(/accepted for delivery/).waitFor();
+  await page.goto(base + "/contact/?demo=work");
+  await page.locator("[name=Product]").waitFor();
+  assert.equal(await page.inputValue("[name=Product]"), "work");
+  await page.goto(base + "/contact/?service=mobile");
+  await page.locator("[name=Service]").waitFor();
+  assert.equal(await page.inputValue("[name=Service]"), "mobile");
+  await page.locator("form button").click();
+  await page.getByText("Enter your name.").waitFor();
+  await page.goto(base + "/products/one/");
+  await page.locator("main summary").first().press("Enter");
+  assert(
+    await page
+      .locator("main details")
+      .first()
+      .evaluate((el) => el.open),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator("nav summary").press("Enter");
+  await page.keyboard.press("Escape");
+  assert(!(await page.locator("nav details").evaluate((el) => el.open)));
+  console.log("Navigation, forms and retry passed");
 } finally {
   await browser.close();
 }

@@ -1,12 +1,30 @@
 import { ArrowRight, Check } from "lucide-react";
-import { services, values, tech, site, pages, products, intro } from "../data";
+import { serviceIds } from "../inquiry.mjs";
+import {
+  founderBio,
+  services,
+  values,
+  tech,
+  site,
+  pages,
+  products,
+  intro,
+} from "../data";
 export function seo(s: string) {
+  const product = products.find((p) => s === "products/" + p.id);
   const title =
+    {
+      "products/one": "Furniture Manufacturing Software | Deevotics One",
+      "products/work":
+        "Attendance & Workforce Management Preview | Deevotics Work",
+      services: "Custom Software Development Services | Deevotics Technologies",
+      contact: "Request a Demo or Discuss a Project | Deevotics Technologies",
+    }[s] ||
     (s
       ? pages.find(([a]) => a === s)?.[1]
       : "Software Development & SaaS Products") +
-    " | " +
-    site.name;
+      " | " +
+      site.name;
   const description =
     products.find((p) => s === "products/" + p.id)?.desc ||
     (
@@ -25,7 +43,12 @@ export function seo(s: string) {
   const social = {
     title,
     description,
-    images: [site.url + "/brand/linkedin-cover.png"],
+    images: [
+      site.url +
+        (product
+          ? "/brand/" + product.id + "-card.png"
+          : "/brand/linkedin-cover.png"),
+    ],
   };
   return {
     title,
@@ -61,12 +84,45 @@ export function Services({ full = false }) {
             <>
               <p>{c}</p>
               <p>
+                <strong>Example</strong> ·{" "}
+                {
+                  [
+                    "Purchase approvals with spending limits",
+                    "A field inspection app that saves visits offline",
+                    "A customer portal for order status",
+                    "Account setup for a subscription platform",
+                    "A stock sync between sales and warehouse tools",
+                    "A staged release with a rollback plan",
+                    "A review of slow reporting queries",
+                    "Regression tests for recurring billing errors",
+                  ][i]
+                }
+              </p>
+              <p>
                 <strong>Technologies</strong> · {t}
               </p>
             </>
           )}
-          <a href={full ? "/contact/" : "/services/#service-" + i}>
-            {full ? "Discuss your project" : "Learn more"}{" "}
+          <a
+            href={
+              full
+                ? "/contact/?service=" + serviceIds[i]
+                : "/services/#service-" + i
+            }
+          >
+            {full
+              ? "Discuss your project"
+              : "Explore " +
+                [
+                  "custom software",
+                  "mobile apps",
+                  "web apps",
+                  "SaaS products",
+                  "backend services",
+                  "cloud solutions",
+                  "consulting",
+                  "software support",
+                ][i]}{" "}
             <ArrowRight size={17} />
           </a>
         </article>
@@ -78,6 +134,20 @@ export function Expertise() {
   return (
     <>
       <h2>Why Deevotics</h2>
+      <p>
+        We build custom applications and develop our own SaaS products. In{" "}
+        <a className="underline" href="/products/one/">
+          Deevotics One
+        </a>
+        , that means connecting office quotations to the pieces a factory cuts,
+        labels and ships.
+      </p>
+      {founderBio && (
+        <>
+          <h3>Engineering experience</h3>
+          <p>{founderBio}</p>
+        </>
+      )}
       <List items={values} />
       <h2>Technology expertise</h2>
       <div className="flex flex-wrap gap-3">

@@ -1,3 +1,4 @@
+import { inbox } from "./inquiry.mjs";
 import {
   CodeXml,
   Smartphone,
@@ -11,7 +12,7 @@ import {
 export const site = {
   name: "Deevotics Technologies",
   url: "https://deevotics.com",
-  email: "hello@deevotics.com",
+  email: inbox,
   tagline: "Technology that evolves with you.",
 };
 export const intro =
@@ -34,7 +35,7 @@ export const products = [
     status: "",
     url: "https://one.deevotics.com",
     tag: "Optimize. Produce. Deliver.",
-    desc: "Manufacturing and production management software.",
+    desc: "Our flagship furniture manufacturing software connects quotations, panel processing, production management and dispatch.",
     problem:
       "When orders, cutting plans and stock records live in different places, usable material gets overlooked. One connects each job to the sheets, parts and packages it needs.",
     features: [
@@ -65,7 +66,7 @@ export const products = [
     status: "Preview",
     url: "https://work.deevotics.com",
     tag: "Manage people. Simplify work.",
-    desc: "Attendance and workforce management software for teams across industries.",
+    desc: "Preview our plans for attendance and workforce management across shifts and locations.",
     problem:
       "Paper registers make it difficult to reconcile hours across shifts and locations. Work is designed to bring employee records, time entries and reports together.",
     features: [
@@ -168,3 +169,13 @@ export const pages = [
   ...legal,
   ...products.map((p) => ["products/" + p.id, p.name]),
 ];
+
+export const founderBio = "";
+export const links = {
+  WhatsApp: "",
+  LinkedIn: "",
+  Instagram: "",
+  Facebook: "",
+  YouTube: "",
+};
+export const resources = { brochure: "", video: "" };

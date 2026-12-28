@@ -1,7 +1,8 @@
+import Tracking from "../components/Tracking";
 import localFont from "next/font/local";
 import "./style.css";
 import Header, { Logo } from "../components/Header";
-import { site, nav, legal, products, services } from "../data";
+import { site, links, nav, legal, products, services } from "../data";
 
 const manrope = localFont({
   src: "./fonts/manrope.woff2",
@@ -25,6 +26,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <Header />
+        <Tracking />
         <main id="main">{children}</main>
         <footer>
           <div className="wrap">
@@ -33,6 +35,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Logo />
                 <p>Custom software and SaaS products for growing businesses.</p>
                 <a href={"mailto:" + site.email}>{site.email}</a>
+                {Object.entries(links)
+                  .filter(([name, url]) =>
+                    name === "WhatsApp"
+                      ? /^https:\/\/wa\.me\/[1-9]\d{6,14}$/.test(url)
+                      : url.startsWith("https://") && URL.canParse(url),
+                  )
+                  .map(([name, url]) => (
+                    <a
+                      key={name}
+                      href={url}
+                      data-event={
+                        name === "WhatsApp" ? "whatsapp_click" : undefined
+                      }
+                    >
+                      {name}
+                    </a>
+                  ))}
               </div>
               <div>
                 <strong>Quick links</strong>
@@ -69,7 +88,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              ...site,
+              name: site.name,
+              email: site.email,
+              url: site.url,
+              slogan: site.tagline,
               logo: site.url + "/brand/company-app-icon.png",
             }),
           }}

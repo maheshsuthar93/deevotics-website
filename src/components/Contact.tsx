@@ -1,109 +1,293 @@
 "use client";
-import { products, site } from "../data";
-import { useEffect, useRef } from "react";
+import { products, services, site } from "../data";
+import { limits, types, validate, serviceIds } from "../inquiry.mjs";
+import { useSyncExternalStore, useState, useRef } from "react";
+import { track } from "./Tracking";
+const subscribe = () => () => {};
 export default function Contact() {
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    const id = new URLSearchParams(location.search).get("demo");
-    const product = products.find((p) => p.id === (id === "quote" ? "one" : id));
-    if (product && form.current) {
-      form.current.querySelectorAll("select")[0].value = "Product Demo";
-      form.current.querySelectorAll("select")[1].value = product.name;
+  const query = useSyncExternalStore(
+    subscribe,
+    () => location.search,
+    () => "",
+  );
+  return <InquiryForm key={query} query={query} />;
+}
+function InquiryForm({ query }: { query: string }) {
+  const params = new URLSearchParams(query);
+  const requested = params.get("demo");
+  const initialProduct =
+    requested === "work"
+      ? "work"
+      : requested === "one" || requested === "quote"
+        ? "one"
+        : "";
+  const selected = params.get("service");
+  const initialService =
+    !initialProduct && serviceIds.includes(selected) ? selected : "";
+  const [kind, setKind] = useState(
+    initialProduct === "one"
+      ? "Product Demo"
+      : initialProduct
+        ? "Product Inquiry"
+        : initialService
+          ? "Software Development"
+          : "",
+  );
+  const [product, setProduct] = useState(initialProduct);
+  const [service, setService] = useState(initialService);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState("");
+  const busy = useRef(false),
+    started = useRef(false),
+    id = useRef("");
+  const demo = kind === "Product Demo",
+    isProduct = kind.startsWith("Product");
+  function attrs(name: string) {
+    return {
+      name,
+      "aria-invalid": !!errors[name],
+      "aria-describedby": errors[name] ? name + "-error" : undefined,
+    };
+  }
+  function error(name: string) {
+    return (
+      errors[name] && (
+        <span className="block text-red-800" id={name + "-error"}>
+          {errors[name]}
+        </span>
+      )
+    );
+  }
+  function field(
+    name: string,
+    label: string,
+    autoComplete?: string,
+    required = false,
+    type = "text",
+  ) {
+    return (
+      <label>
+        {label}
+        {required ? " *" : ""}
+        <input
+          {...attrs(name)}
+          required={required}
+          type={type}
+          autoComplete={autoComplete}
+          maxLength={limits[name]}
+        />
+        {error(name)}
+      </label>
+    );
+  }
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy.current) return;
+    const form = e.currentTarget;
+    const raw = Object.fromEntries(new FormData(form));
+    const { errors } = validate(raw);
+    setErrors({ ...errors });
+    if (Object.keys(errors).length) {
+      setStatus("Check the highlighted fields.");
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(),
+      );
+      return;
     }
-  }, []);
+    busy.current = true;
+    setDraft("");
+    setStatus("Sending…");
+    try {
+      id.current ||= crypto.randomUUID();
+      const response = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...raw, id: id.current }),
+        signal: AbortSignal.timeout(16000),
+      });
+      if (response.status === 404 || response.status === 405)
+        throw new Error("offline");
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        if (result.errors) setErrors(result.errors);
+        throw new Error(String(response.status));
+      }
+      setStatus("sent");
+      track("lead_success");
+    } catch (err) {
+      const body = Object.entries(raw)
+        .filter(([key, value]) => key in limits && value)
+        .map(([key, value]) => key + ": " + value)
+        .join("\r\n");
+      setDraft(
+        "mailto:" +
+          site.email +
+          "?subject=" +
+          encodeURIComponent("Website inquiry · " + raw.Inquiry) +
+          "&body=" +
+          encodeURIComponent(body),
+      );
+      if (err instanceof Error && err.message === "offline")
+        setStatus(
+          "Online submission is unavailable. Send your inquiry by email below.",
+        );
+      else
+        setStatus(
+          err instanceof Error && err.message === "429"
+            ? "Too many requests. Try again in a minute."
+            : "Delivery could not be confirmed. Retry or email us directly.",
+        );
+      track("lead_failure");
+    } finally {
+      busy.current = false;
+    }
+  }
   return (
     <>
       <p>
-        Email <a href={"mailto:" + site.email}>{site.email}</a> directly or
-        prepare a draft below. Send it from your email app to complete your
-        inquiry.
+        Email <a href={"mailto:" + site.email}>{site.email}</a> or use this
+        form. Include an email address or phone number. Fields marked * are
+        required.
       </p>
-      <form
-        ref={form}
-        className="grid gap-5 sm:grid-cols-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const body = Array.from(
-            data,
-            ([key, value]) => key + ": " + value,
-          ).join("\r\n");
-          location.href =
-            "mailto:" +
-            site.email +
-            "?subject=" +
-            encodeURIComponent(
-              String(data.get("Inquiry")) + " " + data.get("Product"),
-            ) +
-            "&body=" +
-            encodeURIComponent(body);
-        }}
-      >
-        <label>
-          Full name *
-          <input required pattern=".*\S.*" name="Name" autoComplete="name" />
-        </label>
-        <label>
-          Company name
-          <input name="Company" autoComplete="organization" />
-        </label>
-        <label>
-          Email *
-          <input type="email" required name="Email" autoComplete="email" />
-        </label>
-        <label>
-          Phone number
-          <input
-            type="tel"
-            name="Phone"
-            autoComplete="tel"
-            pattern="[+0-9 \(\)\-]{7,25}"
-          />
-        </label>
-        <label>
-          Inquiry type
-          <select
-            name="Inquiry"
-
-            defaultValue="General Inquiry"
+      <div role="status">
+        {status === "sent"
+          ? "Thank you. Your inquiry was accepted for delivery."
+          : status}
+      </div>
+      {draft && (
+        <p>
+          <button
+            type="button"
+            className="btn outlineBtn"
+            onClick={() => {
+              window.location.href = draft;
+            }}
           >
-            {[
-              "Software Development",
-              "Product Demo",
-              "Product Inquiry",
-              "Technical Support",
-              "Partnership",
-              "General Inquiry",
-            ].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Product
-          <select name="Product">
-            <option value="">Select if applicable</option>
-            {products.map((p) => (
-              <option key={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </label>
-        <label className="sm:col-span-2">
-          Message *
-          <textarea
-            name="Message"
-            required
-            maxLength={1000}
-            rows={5}
-            onChange={(e) =>
-              e.target.setCustomValidity(
-                e.target.value.trim() ? "" : "Please enter a message.",
-              )
+            Open email draft
+          </button>{" "}
+          Review your details and press Send in your email app.
+        </p>
+      )}
+      {status !== "sent" && (
+        <form
+          method="post"
+          action="/api/inquiry"
+          noValidate
+          onSubmit={submit}
+          onChange={() => {
+            setDraft("");
+            id.current = "";
+            setStatus("");
+            setErrors({});
+            if (!started.current) {
+              started.current = true;
+              track("form_start");
             }
-          />
-        </label>
-        <button className="btn">Open email draft</button>
-      </form>
+          }}
+        >
+          <fieldset
+            disabled={status === "Sending…"}
+            className="mt-5 grid min-w-0 gap-5 sm:grid-cols-2"
+          >
+            <input
+              hidden
+              tabIndex={-1}
+              autoComplete="off"
+              name="website"
+              aria-label="Leave blank"
+            />
+            <label>
+              Inquiry type *
+              <select
+                required
+                {...attrs("Inquiry")}
+                value={kind}
+                onChange={(e) => {
+                  setKind(e.target.value);
+                  setProduct("");
+                  setService("");
+                }}
+              >
+                <option value="">Select inquiry</option>
+                {types.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+              {error("Inquiry")}
+            </label>
+            {isProduct && (
+              <label>
+                Product *
+                <select
+                  required
+                  {...attrs("Product")}
+                  value={product}
+                  onChange={(e) => setProduct(e.target.value)}
+                >
+                  <option value="">Select product</option>
+                  {products
+                    .filter((p) => !demo || !p.status)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} {p.status}
+                      </option>
+                    ))}
+                </select>
+                {error("Product")}
+              </label>
+            )}
+            {kind === "Software Development" && (
+              <label>
+                Service *
+                <select
+                  required
+                  {...attrs("Service")}
+                  value={service}
+                  onChange={(e) => setService(e.target.value)}
+                >
+                  <option value="">Select service</option>
+                  {services.map(([, name], i) => (
+                    <option value={serviceIds[i]} key={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                {error("Service")}
+              </label>
+            )}
+            {field("Name", "Full name", "name", true)}
+            {field("Company", "Company name", "organization", demo)}
+            {field("Email", "Email", "email", false, "email")}
+            {field("Phone", "Phone number", "tel", false, "tel")}
+            {field("City", "City", "address-level2")}
+            {product === "one" && field("Factories", "Number of factories")}
+            <label className="sm:col-span-2">
+              Message {!demo && product !== "work" ? "*" : "(optional)"}
+              <textarea
+                {...attrs("Message")}
+                required={!demo && product !== "work"}
+                rows={5}
+                maxLength={limits.Message}
+              />
+              {error("Message")}
+            </label>
+            <p className="sm:col-span-2">
+              We use these details to respond. Please omit confidential records.{" "}
+              <a href="/privacy/">Privacy Policy</a>
+            </p>
+            <button className="btn">
+              {status === "Sending…"
+                ? status
+                : demo
+                  ? "Request a Demo"
+                  : product === "work"
+                    ? "Register Interest"
+                    : "Send inquiry"}
+            </button>
+          </fieldset>
+        </form>
+      )}
     </>
   );
 }
