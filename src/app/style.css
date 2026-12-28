@@ -417,3 +417,30 @@ form label { min-width:0; }
 form [aria-invalid=true] {border-color:#991b1b}
 form span[id$="-error"] {color:#991b1b}
 form button:disabled {cursor:wait}
+
+.analytics-choice {
+  position: fixed;
+  z-index: 50;
+  inset: auto 1rem 1rem auto;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 1rem;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #c7d3e8;
+  border-radius: 12px;
+  box-shadow: 0 6px 30px #14234524;
+}
+.analytics-choice p {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+}
+.analytics-choice a {
+  display: inline;
+  text-decoration: underline;
+}
+.analytics-choice button {
+  flex: 1;
+  padding: 10px 6px;
+}

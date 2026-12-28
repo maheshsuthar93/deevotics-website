@@ -102,11 +102,23 @@ try {
   await page.locator("nav summary").click();
   await page.locator("nav details a").getByText("Deevotics One").click();
   assert.equal(scripts, 0);
+  assert(
+    await page
+      .getByText("Allow analytics")
+      .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+  );
+  assert(await page.evaluate(() => !window.gtag && !window.dataLayer));
   await page.getByText("Decline analytics").click();
+  await page.getByText("Analytics preferences (off)").waitFor();
+  await page.reload();
+  await page.getByText("Analytics preferences (off)").waitFor();
+  assert(await page.evaluate(() => !window.gtag && !window.dataLayer));
   assert.deepEqual(await events(), []);
   await page.getByText("Analytics preferences (off)").click();
   await page.getByText("Allow analytics").click();
-  await page.waitForFunction(() => window.dataLayer?.length);
+  await page.waitForFunction(
+    () => typeof window.gtag === "function" && window.dataLayer?.length,
+  );
   assert.deepEqual(await events(), ["page_view", "view_product"]);
   await page.getByText("Request a Demo", { exact: true }).first().click();
   await page.waitForFunction(
@@ -170,6 +182,9 @@ try {
   await page.getByText("Analytics preferences (on)").click();
   await page.getByText("Decline analytics").click();
   await page.getByText("Analytics preferences (off)").waitFor();
+  await page.reload();
+  await page.getByText("Analytics preferences (off)").waitFor();
+  assert(await page.evaluate(() => !window.gtag && !window.dataLayer));
   await page.goto(base + "/products/one/");
   await page.locator("main summary").first().press("Enter");
   assert(

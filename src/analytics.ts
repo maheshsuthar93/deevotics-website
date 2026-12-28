@@ -24,6 +24,7 @@ type EventArgs =
 
 declare global {
   interface Window {
+    gtag?: typeof command;
     dataLayer?: unknown[];
     [key: `ga-disable-${string}`]: boolean | undefined;
   }
@@ -32,18 +33,25 @@ let active = false;
 let configured = false;
 let previous = "";
 function command(...args: unknown[]) {
+  if (!args.length || (!active && args[0] !== "consent")) return;
   // Google tag consumes the arguments object, including commands queued before load.
   // eslint-disable-next-line prefer-rest-params -- gtag expects IArguments, not an array
-  if (args.length) (window.dataLayer ??= []).push(arguments);
+  (window.dataLayer ??= []).push(arguments);
 }
 export function consent(allowed: boolean) {
   if (active === allowed) return;
   active = allowed && !!measurementId;
   window[`ga-disable-${measurementId}`] = !active;
+  if (active) {
+    window.dataLayer ??= [];
+    window.gtag = command;
+  }
   if (configured)
     command("consent", "update", {
       analytics_storage: active ? "granted" : "denied",
     });
+  // Queue configuration before React mounts the external script.
+  if (active) visit();
 }
 function currentPage() {
   const path = location.pathname.replace(/\/$/, "").slice(1);
@@ -74,6 +82,7 @@ export function visit() {
       ad_user_data: "denied",
       ad_personalization: "denied",
     });
+    command("set", { ...fields, send_page_view: false });
     command("js", new Date());
     command("config", measurementId, {
       ...fields,

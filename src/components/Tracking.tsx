@@ -27,7 +27,8 @@ function click(e: MouseEvent) {
 }
 function saved() {
   try {
-    return localStorage.getItem(preference);
+    const value = localStorage.getItem(preference);
+    return value === "yes" || value === "no" ? value : null;
   } catch {
     return null;
   }
@@ -35,6 +36,7 @@ function saved() {
 export default function Tracking() {
   const pathname = usePathname();
   const [choice, setChoice] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
   useEffect(() => {
     if (!measurementId) return;
@@ -42,6 +44,7 @@ export default function Tracking() {
       const value = saved();
       consent(value === "yes");
       setChoice(value);
+      setReady(true);
     }
     sync();
     window.addEventListener("storage", sync);
@@ -57,7 +60,7 @@ export default function Tracking() {
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
   }, [choice, pathname]);
-  if (!measurementId) return null;
+  if (!measurementId || !ready) return null;
   function choose(value: string) {
     try {
       localStorage.setItem(preference, value);
@@ -79,7 +82,10 @@ export default function Tracking() {
         />
       )}
       {!choice || editing ? (
-        <section aria-label="Analytics preferences" className="my-5">
+        <section
+          aria-label="Analytics preferences"
+          className="analytics-choice"
+        >
           <p>
             Allow Google Analytics cookies to measure visits and inquiries? See
             our <a href="/privacy/">Privacy Policy</a>.
