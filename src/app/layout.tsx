@@ -43,6 +43,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   .map(([name, url]) => (
                     <a
                       key={name}
+                      target={name === "WhatsApp" ? "_blank" : undefined}
+                      rel={
+                        name === "WhatsApp" ? "noopener noreferrer" : undefined
+                      }
                       href={url}
                       data-event={
                         name === "WhatsApp" ? "whatsapp_click" : undefined

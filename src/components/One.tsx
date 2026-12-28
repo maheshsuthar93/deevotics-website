@@ -113,7 +113,12 @@ export default function One() {
             <a className="btn outlineBtn" href="#features">
               Explore Features
             </a>
-            <a href={p.url} data-event="customer_login_click">
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={p.url}
+              data-event="customer_login_click"
+            >
               Customer Login ↗
             </a>
           </div>
@@ -128,6 +133,8 @@ export default function One() {
                   data-event={
                     key === "brochure" ? "brochure_download" : "video_click"
                   }
+                  target="_blank"
+                  rel="noopener noreferrer"
                   href={url}
                 >
                   {key === "video" ? "Watch the demo" : "Download the brochure"}

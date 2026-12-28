@@ -15,36 +15,11 @@ function click(e: MouseEvent) {
   const event = link.dataset.event;
   switch (event) {
     case "request_demo_click":
-      track(event, location);
-      break;
     case "customer_login_click":
     case "whatsapp_click":
     case "brochure_download":
     case "video_click":
-      if (
-        e.defaultPrevented ||
-        e.button !== 0 ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        e.altKey ||
-        link.target ||
-        link.hasAttribute("download")
-      ) {
-        track(event, location);
-        return;
-      }
-      // Let the tag dispatch before leaving, even when it is still loading.
-      // A blocked tag must never prevent navigation.
-      e.preventDefault();
-      let done = false;
-      const navigate = () => {
-        if (done) return;
-        done = true;
-        window.location.assign(link.href);
-      };
-      window.setTimeout(navigate, 500);
-      track(event, location, navigate);
+      track(event, location);
   }
 }
 function saved() {
