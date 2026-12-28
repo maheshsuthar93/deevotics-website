@@ -9,6 +9,7 @@ export const measurementId =
 export const preference = "deevotics.analytics";
 type Inquiry = { kind: string; product: string; service: string };
 type EventArgs =
+  | ["request_demo_click", Inquiry]
   | ["page_view" | "view_product"]
   | ["form_start" | "generate_lead" | "inquiry_error", Inquiry]
   | [
@@ -112,6 +113,8 @@ export function track(...[event, context]: EventArgs) {
   command("event", event, {
     ...metadata(page),
     ...(product && { product_name: product.name }),
+    ...(inquiry &&
+      event === "request_demo_click" && { cta_location: "inquiry_form" }),
     ...(typeof context === "string" && { cta_location: context }),
     ...(inquiry &&
       types.includes(inquiry.kind) && { inquiry_type: inquiry.kind }),

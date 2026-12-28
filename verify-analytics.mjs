@@ -6,6 +6,7 @@ try {
   const page = await browser.newPage({ serviceWorkers: "block" });
   const base = "https://deevotics.com";
   const hits = [];
+  const demoLocations = [];
   let scripts = 0,
     submissions = 0;
   await page.context().route("**/*", (route) => {
@@ -17,6 +18,11 @@ try {
         for (const line of (request.postData() || "").split("\n")) {
           const event = new URLSearchParams(line).get("en") || params.get("en");
           if (event) hits.push(event);
+          if (event === "request_demo_click")
+            demoLocations.push(
+              new URLSearchParams(line).get("ep.cta_location") ||
+                params.get("ep.cta_location"),
+            );
         }
       }
       return route.fulfill({ status: 204 });
@@ -111,8 +117,13 @@ try {
   console.log("Captured GA4 events", hits);
   for (const name of ["page_view", "view_product", "form_start"])
     assert(hits.includes(name), name);
+  assert.deepEqual(demoLocations, [
+    "main",
+    "inquiry_form",
+    "inquiry_form",
+    "inquiry_form",
+  ]);
   for (const name of [
-    "request_demo_click",
     "generate_lead",
     "inquiry_error",
     "customer_login_click",

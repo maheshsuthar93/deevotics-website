@@ -280,7 +280,15 @@ function InquiryForm({ query }: { query: string }) {
               We use these details to respond. Please omit confidential records.{" "}
               <a href="/privacy/">Privacy Policy</a>
             </p>
-            <button className="btn">
+            <button
+              className="btn"
+              onClick={
+                demo
+                  ? () =>
+                      track("request_demo_click", { kind, product, service })
+                  : undefined
+              }
+            >
               {status === "Sending…"
                 ? status
                 : demo

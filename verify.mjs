@@ -165,8 +165,11 @@ try {
     "request_demo_click",
     "page_view",
     "form_start",
+    "request_demo_click",
     "inquiry_error",
+    "request_demo_click",
     "inquiry_error",
+    "request_demo_click",
     "generate_lead",
   ]);
   assert.doesNotMatch(
