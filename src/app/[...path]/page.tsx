@@ -116,9 +116,19 @@ export default async function Page({ params }: Props) {
                   Cloudflare hosts and protects this site. It may process IP
                   addresses, request logs and browser information to serve pages
                   and limit spam. Cloudflare Web Analytics may measure page
-                  visits and performance. If enabled, we also measure
-                  interactions such as demo clicks and submission outcomes
-                  without including form contents in those events.
+                  visits and performance.
+                  This measurement is separate from Google Analytics.
+                </p>
+                <h2>Optional Google Analytics</h2>
+                <p>
+                  With your permission, Google Analytics 4 uses cookies to
+                  measure page visits, product interest, link clicks and inquiry
+                  outcomes. Google receives browser and device information and
+                  processes your IP address. Our events use predefined page
+                  paths and categories and exclude query strings, contact
+                  details and message text. We disable Google Signals and ad
+                  personalization. Change your choice in the footer at any time
+                  to stop future collection. We store your choice in this browser.
                 </p>
                 <h2>How we handle inquiries</h2>
                 <p>

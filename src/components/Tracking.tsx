@@ -1,21 +1,103 @@
 "use client";
-import { useEffect } from "react";
-export function track(event: string) {
-  if (process.env.NEXT_PUBLIC_TRACK_EVENTS === "true")
-    window.dispatchEvent(new CustomEvent("deevotics:event", { detail: event }));
+import Script from "next/script";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { consent, measurementId, preference, track, visit } from "../analytics";
+
+function click(e: MouseEvent) {
+  const link = e.target instanceof Element && e.target.closest("a");
+  if (!link) return;
+  const location = link.closest("footer")
+    ? "footer"
+    : link.closest("header")
+      ? "header"
+      : "main";
+  const event =
+    link.getAttribute("href") === "/contact/?demo=one"
+      ? "request_demo_click"
+      : link.dataset.event;
+  switch (event) {
+    case "request_demo_click":
+    case "customer_login_click":
+    case "whatsapp_click":
+    case "brochure_download":
+    case "video_click":
+      track(event, location);
+  }
+}
+function saved() {
+  try {
+    return localStorage.getItem(preference);
+  } catch {
+    return null;
+  }
 }
 export default function Tracking() {
+  const pathname = usePathname();
+  const [choice, setChoice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
-    if (location.pathname === "/products/one/") track("one_view");
-    function click(e: MouseEvent) {
-      const link = (e.target as Element)?.closest("a");
-      if (!link) return;
-      if (link.getAttribute("href") === "/contact/?demo=one")
-        track("demo_click");
-      else if (link.dataset.event) track(link.dataset.event);
+    if (!measurementId) return;
+    function sync() {
+      const value = saved();
+      consent(value === "yes");
+      setChoice(value);
     }
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+  useEffect(() => {
+    if (choice !== "yes") return;
+    visit();
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
-  }, []);
-  return null;
+  }, [choice, pathname]);
+  if (!measurementId) return null;
+  function choose(value: string) {
+    try {
+      localStorage.setItem(preference, value);
+    } catch {
+      /* Current page only */
+    }
+    consent(value === "yes");
+    setChoice(value);
+    setEditing(false);
+    if (choice === "yes" && value === "no") window.location.reload();
+  }
+  return (
+    <>
+      {choice === "yes" && (
+        <Script
+          strategy="afterInteractive"
+          referrerPolicy="no-referrer"
+          src={"https://www.googletagmanager.com/gtag/js?id=" + measurementId}
+        />
+      )}
+      {!choice || editing ? (
+        <section aria-label="Analytics preferences" className="my-5">
+          <p>
+            Allow Google Analytics cookies to measure visits and inquiries? See
+            our <a href="/privacy/">Privacy Policy</a>.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button className="btn outlineBtn" onClick={() => choose("yes")}>
+              Allow analytics
+            </button>
+            <button className="btn outlineBtn" onClick={() => choose("no")}>
+              Decline analytics
+            </button>
+          </div>
+        </section>
+      ) : (
+        <button className="underline" onClick={() => setEditing(true)}>
+          Analytics preferences ({choice === "yes" ? "on" : "off"})
+        </button>
+      )}
+    </>
+  );
 }

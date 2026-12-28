@@ -108,7 +108,7 @@ export default function One() {
             <a className="btn outlineBtn" href="#features">
               Explore Features
             </a>
-            <a href={p.url} data-event="customer_login">
+            <a href={p.url} data-event="customer_login_click">
               Customer Login ↗
             </a>
           </div>
@@ -119,7 +119,12 @@ export default function One() {
             )
             .map(([key, url]) => (
               <p key={key}>
-                <a data-event={key + "_click"} href={url}>
+                <a
+                  data-event={
+                    key === "brochure" ? "brochure_download" : "video_click"
+                  }
+                  href={url}
+                >
                   {key === "video" ? "Watch the demo" : "Download the brochure"}
                 </a>
               </p>

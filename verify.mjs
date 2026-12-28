@@ -12,6 +12,17 @@ await context.route(base + "/**", (route) => {
     path: "out" + path + (path.endsWith("/") ? "index.html" : ""),
   });
 });
+let scripts = 0;
+await context.route("https://www.googletagmanager.com/**", (route) => {
+  scripts++;
+  return route.fulfill({ contentType: "application/javascript", body: "" });
+});
+const events = () =>
+  page.evaluate(() =>
+    (window.dataLayer || [])
+      .filter((args) => args[0] === "event")
+      .map((args) => args[1]),
+  );
 try {
   for (const [, path] of readFileSync("out/sitemap.xml", "utf8").matchAll(
     /<loc>https:\/\/deevotics.com(.*?)<\/loc>/g,
@@ -90,6 +101,13 @@ try {
   await page.locator(".toggle").click();
   await page.locator("nav summary").click();
   await page.locator("nav details a").getByText("Deevotics One").click();
+  assert.equal(scripts, 0);
+  await page.getByText("Decline analytics").click();
+  assert.deepEqual(await events(), []);
+  await page.getByText("Analytics preferences (off)").click();
+  await page.getByText("Allow analytics").click();
+  await page.waitForFunction(() => window.dataLayer?.length);
+  assert.deepEqual(await events(), ["page_view", "view_product"]);
   await page.getByText("Request a Demo", { exact: true }).first().click();
   await page.waitForFunction(
     () => document.querySelector("[name=Product]")?.value === "one",
@@ -129,6 +147,17 @@ try {
   assert.equal(await page.inputValue("[name=Company]"), "Demo");
   await page.locator("form button").click();
   await page.getByText(/accepted for delivery/).waitFor();
+  assert.deepEqual(await events(), [
+    "page_view",
+    "form_start",
+    "inquiry_error",
+    "inquiry_error",
+    "generate_lead",
+  ]);
+  assert.doesNotMatch(
+    await page.evaluate(() => JSON.stringify(window.dataLayer)),
+    /test@example|1234567890|demo=one|Test|Mailto/i,
+  );
   await page.goto(base + "/contact/?demo=work");
   await page.locator("[name=Product]").waitFor();
   assert.equal(await page.inputValue("[name=Product]"), "work");
@@ -137,6 +166,10 @@ try {
   assert.equal(await page.inputValue("[name=Service]"), "mobile");
   await page.locator("form button").click();
   await page.getByText("Enter your name.").waitFor();
+  assert.deepEqual(await events(), ["page_view", "form_start"]);
+  await page.getByText("Analytics preferences (on)").click();
+  await page.getByText("Decline analytics").click();
+  await page.getByText("Analytics preferences (off)").waitFor();
   await page.goto(base + "/products/one/");
   await page.locator("main summary").first().press("Enter");
   assert(
@@ -149,6 +182,7 @@ try {
   await page.locator("nav summary").press("Enter");
   await page.keyboard.press("Escape");
   assert(!(await page.locator("nav details").evaluate((el) => el.open)));
+  assert.deepEqual(await events(), []);
   console.log("Navigation, forms and retry passed");
 } finally {
   await browser.close();

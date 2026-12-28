@@ -2,7 +2,7 @@
 import { products, services, site } from "../data";
 import { limits, types, validate, serviceIds } from "../inquiry.mjs";
 import { useSyncExternalStore, useState, useRef } from "react";
-import { track } from "./Tracking";
+import { track } from "../analytics";
 const subscribe = () => () => {};
 export default function Contact() {
   const query = useSyncExternalStore(
@@ -81,9 +81,15 @@ function InquiryForm({ query }: { query: string }) {
       </label>
     );
   }
+  function start() {
+    if (started.current) return;
+    started.current = true;
+    track("form_start", { kind, product, service });
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy.current) return;
+    if (busy.current || status === "sent") return;
+    start();
     const form = e.currentTarget;
     const raw = Object.fromEntries(new FormData(form));
     const { errors } = validate(raw);
@@ -114,7 +120,7 @@ function InquiryForm({ query }: { query: string }) {
         throw new Error(String(response.status));
       }
       setStatus("sent");
-      track("lead_success");
+      track("generate_lead", { kind, product, service });
     } catch (err) {
       const body = Object.entries(raw)
         .filter(([key, value]) => key in limits && value)
@@ -138,7 +144,7 @@ function InquiryForm({ query }: { query: string }) {
             ? "Too many requests. Try again in a minute."
             : "Delivery could not be confirmed. Retry or email us directly.",
         );
-      track("lead_failure");
+      track("inquiry_error", { kind, product, service });
     } finally {
       busy.current = false;
     }
@@ -175,15 +181,13 @@ function InquiryForm({ query }: { query: string }) {
           action="/api/inquiry"
           noValidate
           onSubmit={submit}
+          onFocus={start}
           onChange={() => {
+            start();
             setDraft("");
             id.current = "";
             setStatus("");
             setErrors({});
-            if (!started.current) {
-              started.current = true;
-              track("form_start");
-            }
           }}
         >
           <fieldset

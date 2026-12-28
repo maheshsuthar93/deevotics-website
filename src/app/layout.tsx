@@ -26,7 +26,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <Header />
-        <Tracking />
         <main id="main">{children}</main>
         <footer>
           <div className="wrap">
@@ -78,6 +77,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
             </div>
+            <Tracking />
             <hr className="my-7 border-slate-200" />© {new Date().getFullYear()}{" "}
             {site.name}. {site.tagline}
           </div>
