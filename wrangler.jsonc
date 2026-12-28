@@ -11,6 +11,9 @@
     ]
   },
   "main": "worker.mjs",
+  "vars": {
+    "INQUIRY_FROM": "Deevotics Website <website@mail.deevotics.com>"
+  },
   "ratelimits": [
     {
       "name": "INQUIRIES",
