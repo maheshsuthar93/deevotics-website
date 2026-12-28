@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { products, site, resources } from "../data";
 import { List } from "./Sections";
@@ -82,9 +83,13 @@ const faq = [
 export default function One() {
   const p = products[0];
   const demo = (
-    <a className="btn" href="/contact/?demo=one">
+    <Link
+      data-event="request_demo_click"
+      className="btn"
+      href="/contact/?demo=one"
+    >
       Request a Demo
-    </a>
+    </Link>
   );
   return (
     <>

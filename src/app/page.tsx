@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, MessageSquareText } from "lucide-react";
 import Image from "next/image";
 import { products, intro } from "../data";
@@ -51,9 +52,13 @@ export default function Home() {
                   Explore {p.name} <ArrowRight size={17} />
                 </a>
                 {p.id === "one" && (
-                  <a className="btn" href="/contact/?demo=one">
+                  <Link
+                    data-event="request_demo_click"
+                    className="btn"
+                    href="/contact/?demo=one"
+                  >
                     Request a Demo
-                  </a>
+                  </Link>
                 )}
               </div>
             </article>

@@ -161,6 +161,9 @@ try {
   await page.getByText(/accepted for delivery/).waitFor();
   assert.deepEqual(await events(), [
     "page_view",
+    "view_product",
+    "request_demo_click",
+    "page_view",
     "form_start",
     "inquiry_error",
     "inquiry_error",

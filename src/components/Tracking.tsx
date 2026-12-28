@@ -12,17 +12,39 @@ function click(e: MouseEvent) {
     : link.closest("header")
       ? "header"
       : "main";
-  const event =
-    link.getAttribute("href") === "/contact/?demo=one"
-      ? "request_demo_click"
-      : link.dataset.event;
+  const event = link.dataset.event;
   switch (event) {
     case "request_demo_click":
+      track(event, location);
+      break;
     case "customer_login_click":
     case "whatsapp_click":
     case "brochure_download":
     case "video_click":
-      track(event, location);
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        link.target ||
+        link.hasAttribute("download")
+      ) {
+        track(event, location);
+        return;
+      }
+      // Let the tag dispatch before leaving, even when it is still loading.
+      // A blocked tag must never prevent navigation.
+      e.preventDefault();
+      let done = false;
+      const navigate = () => {
+        if (done) return;
+        done = true;
+        window.location.assign(link.href);
+      };
+      window.setTimeout(navigate, 500);
+      track(event, location, navigate);
   }
 }
 function saved() {
