@@ -20,6 +20,7 @@ type EventArgs =
         | "video_click"
       ),
       "header" | "main" | "footer",
+      (() => void)?,
     ];
 
 declare global {
@@ -96,7 +97,7 @@ export function visit() {
   if (products.some((p) => page[0] === "products/" + p.id))
     track("view_product");
 }
-export function track(...[event, context]: EventArgs) {
+export function track(...[event, context, onSent]: EventArgs) {
   if (!active || !configured) return;
   const page = currentPage();
   if (!page) return;
@@ -111,6 +112,7 @@ export function track(...[event, context]: EventArgs) {
   const service = services[serviceIds.indexOf(inquiry?.service ?? "")];
   command("event", event, {
     ...metadata(page),
+    ...(onSent && { event_callback: onSent, event_timeout: 500 }),
     ...(product && { product_name: product.name }),
     ...(typeof context === "string" && { cta_location: context }),
     ...(inquiry &&
